@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Conexión Interactiva - Prototipo Final</title>
+
+  <style>
+    :root{
+      --bg:#0a192f;
+      --panel:#112240;
+      --accent:#00aaff;
+      --accent2:#1f6feb;
+      --muted:#8892b0;
+      --shadow:0 6px 18px rgba(0,0,0,0.4);
+      --radius:12px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Arial;
+      background:#0a192f;
+      color:white;
+    }
+
+    .app{
+      display:grid;
+      grid-template-columns:280px 1fr;
+      gap:20px;
+      padding:18px;
+    }
+
+    /* Sidebar */
+    .sidebar{
+      background:var(--panel);
+      padding:16px;
+      border-radius:var(--radius);
+      height:fit-content;
+      position:sticky;
+      top:20px;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      margin-bottom:20px;
+    }
+    .logo{
+      width:48px;height:48px;
+      border-radius:10px;
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      display:flex;justify-content:center;align-items:center;
+      font-weight:700;
+    }
+    nav button{
+      width:100%;
+      margin-bottom:8px;
+      padding:10px;
+      background:#0d2645;
+      border:none;
+      color:white;
+      border-radius:8px;
+      cursor:pointer;
+    }
+    nav button.active{
+      background:var(--accent);
+    }
+
+    /* Screens */
+    .screen{
+      background:var(--panel);
+      padding:20px;
+      border-radius:var(--radius);
+      display:none;
+      min-height:400px;
+    }
+    .screen.active{
+      display:block;
+    }
+
+    .upload-preview img,
+    .upload-preview video,
+    .upload-preview audio{
+      width:100%;
+      margin-top:15px;
+      border-radius:10px;
+    }
+
+    footer{
+      text-align:center;
+      padding:12px;
+      color:var(--accent);
+      margin-top:20px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">CI</div>
+      <div>
+        <strong>Conexión Interactiva</strong><br>
+        <small>Prototipo Final</small>
+      </div>
+    </div>
+
+    <nav>
+      <button data-screen="inicio" class="active">Inicio</button>
+      <button data-screen="imagenes">Imágenes</button>
+      <button data-screen="videos">Videos</button>
+      <button data-screen="audios">Audios</button>
+      <button data-screen="archivos">Archivos</button>
+      <button data-screen="creditos">Créditos</button>
+    </nav>
+  </aside>
+
+  <!-- Main content -->
+  <main>
+
+    <!-- Inicio -->
+    <section id="inicio" class="screen active">
+      <h1>Bienvenido a Conexión Interactiva</h1>
+      <p>Este es el prototipo final del contenido multimedia interactivo.</p>
+      <p>Selecciona una sección en el menú lateral.</p>
+    </section>
+
+    <!-- IMÁGENES -->
+    <section id="imagenes" class="screen">
+      <h2>Imágenes</h2>
+      <input type="file" accept="image/*" onchange="preview(this,'imgPreview')">
+      <div class="upload-preview" id="imgPreview"></div>
+    </section>
+
+    <!-- VIDEOS -->
+    <section id="videos" class="screen">
+      <h2>Videos</h2>
+      <input type="file" accept="video/*" onchange="preview(this,'vidPreview')">
+      <div class="upload-preview" id="vidPreview"></div>
+    </section>
+
+    <!-- AUDIOS -->
+    <section id="audios" class="screen">
+      <h2>Audios</h2>
+      <input type="file" accept="audio/*" onchange="preview(this,'audPreview')">
+      <div class="upload-preview" id="audPreview"></div>
+    </section>
+
+    <!-- ARCHIVOS -->
+    <section id="archivos" class="screen">
+      <h2>Archivos PDF o Documentos</h2>
+      <input type="file" accept=".pdf,.doc,.docx" onchange="showFileName(event)">
+      <p id="fileInfo"></p>
+    </section>
+
+    <!-- CRÉDITOS -->
+    <section id="creditos" class="screen">
+      <h2>Créditos</h2>
+      <p>Proyecto realizado por:</p>
+      <h3><strong>Jeremy Alejandro Balanta Corrales</strong></h3>
+      <p>UNAD – Diseño de Multimedia</p>
+      <p>Todos los recursos utilizados son de autoría propia o libres de uso.</p>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  © 2025 – Prototipo Interactivo UNAD – Conexión Interactiva
+</footer>
+
+<script>
+  // Navegación
+  const btns = document.querySelectorAll("nav button");
+  const screens = document.querySelectorAll(".screen");
+
+  btns.forEach(b=>{
+    b.onclick=()=>go(b.dataset.screen,b);
+  });
+
+  function go(id, btn){
+    screens.forEach(s=>s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    btns.forEach(x=>x.classList.remove("active"));
+    btn.classList.add("active");
+  }
+
+  // Preview archivos
+  function preview(input, place){
+    const file = input.files[0];
+    const url = URL.createObjectURL(file);
+    let html = "";
+
+    if(file.type.startsWith("image")){
+      html = `<img src="${url}">`;
+    }
+    else if(file.type.startsWith("video")){
+      html = `<video controls src="${url}"></video>`;
+    }
+    else if(file.type.startsWith("audio")){
+      html = `<audio controls src="${url}"></audio>`;
+    }
+
+    document.getElementById(place).innerHTML = html;
+  }
+
+  function showFileName(e){
+    let name = e.target.files[0].name;
+    document.getElementById("fileInfo").innerText = "Archivo cargado: " + name;
+  }
+</script>
+
+</body>
+</html>
